@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Tiếng Anh Cá Nhân</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .section { margin-bottom: 25px; }
+        textarea { width: 100%; height: 100px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background-color: #2980b9; }
+        button:disabled { background-color: #bdc3c7; }
+        .transcript-box { background: #eef2f3; padding: 15px; border-radius: 8px; font-style: italic; color: #555; }
+        .feedback { margin-top: 15px; font-size: 18px; line-height: 1.8; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .incorrect { color: #e74c3c; text-decoration: underline; font-weight: bold; }
+        #status { font-weight: bold; color: #e67e22; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Trang Học Tiếng Anh Của Tôi</h2>
+
+    <div class="section">
+        <h3>1. Transcript (Văn bản mẫu)</h3>
+        <div class="transcript-box" id="targetText">
+            The quick brown fox jumps over the lazy dog.
+        </div>
+        <p><small><i>(Bạn có thể thay đổi văn bản này trong phần code để luyện tập các câu khác nhau)</i></small></p>
+    </div>
+
+    <div class="section">
+        <h3>2. Dictation (Chép chính tả)</h3>
+        <textarea id="dictationInput" placeholder="Nghe và gõ lại văn bản vào đây..."></textarea>
+    </div>
+
+    <div class="section">
+        <h3>3. Speaking (Thu âm & AI Check)</h3>
+        <p>Trạng thái: <span id="status">Sẵn sàng</span></p>
+        <button id="startBtn">Bắt đầu thu âm</button>
+        <button id="stopBtn" disabled>Dừng & Kiểm tra</button>
+        
+        <div class="feedback" id="feedbackArea">
+            </div>
+    </div>
+</div>
+
+<script>
+    const targetText = document.getElementById('targetText').innerText.trim();
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const status = document.getElementById('status');
+    const feedbackArea = document.getElementById('feedbackArea');
+
+    // Khởi tạo Speech Recognition (AI nhận diện giọng nói)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = true;
+
+    startBtn.onclick = () => {
+        recognition.start();
+        status.innerText = "Đang lắng nghe...";
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        feedbackArea.innerHTML = "";
+    };
+
+    stopBtn.onclick = () => {
+        recognition.stop();
+        status.innerText = "Đang phân tích...";
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+    };
+
+    recognition.onresult = (event) => {
+        const spokenText = event.results[event.results.length - 1][0].transcript.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+        comparePronunciation(spokenText);
+    };
+
+    function comparePronunciation(spoken) {
+        const targetWords = targetText.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").split(" ");
+        const spokenWords = spoken.split(" ");
+        
+        let resultHTML = "<strong>Kết quả phân tích:</strong><br>";
+        
+        targetWords.forEach((word, index) => {
+            if (spokenWords.includes(word)) {
+                resultHTML += `<span class="correct">${word}</span> `;
+            } else {
+                resultHTML += `<span class="incorrect">${word}</span> `;
+            }
+        });
+
+        feedbackArea.innerHTML = resultHTML + `<br><br><small>Bạn đã đọc: "${spoken}"</small>`;
+        status.innerText = "Hoàn thành!";
+    }
+
+    recognition.onerror = (event) => {
+        status.innerText = "Lỗi: " + event.error;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+    };
+</script>
+
+</body>
+</html>
